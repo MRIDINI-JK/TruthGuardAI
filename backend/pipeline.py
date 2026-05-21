@@ -6,17 +6,25 @@ from backend.wiki_retriever import fetch_wikipedia
 
 def hallucination_score(results):
 
-    verified = 0
+    if len(results) == 0:
+        return 0
 
-    for r in results:
+    verified_count = 0
 
-        if r["verification"]["status"] == "VERIFIED":
-            verified += 1
+    for result in results:
 
-    return round(
-        100 - ((verified / len(results)) * 100),
-        2
+        if (
+            result["verification"]["status"]
+            == "VERIFIED"
+        ):
+            verified_count += 1
+
+    score = 100 - (
+        (verified_count / len(results))
+        * 100
     )
+
+    return round(score, 2)
 def run_pipeline(question):
 
     llm_response = generate_answer(question)
@@ -27,10 +35,14 @@ def run_pipeline(question):
 
     for claim in claims:
 
-        wiki_evidence = fetch_wikipedia(claim)
+        evidence = retrieve_evidence(
+            claim
+        )
 
-        evidence = [wiki_evidence]
-        verification = verify_claim(claim, evidence)
+        verification = verify_claim(
+            claim,
+            evidence
+        )
 
         results.append({
             "claim": claim,
@@ -41,5 +53,7 @@ def run_pipeline(question):
     return {
         "question": question,
         "answer": llm_response,
-        "results": results
+        "results": results,
+        "hallucination_score":
+            hallucination_score(results)
     }

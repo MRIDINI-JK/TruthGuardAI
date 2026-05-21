@@ -7,17 +7,33 @@ def extract_claims(text):
 
     claims = []
 
+    seen = set()
+
     for sentence in sentences:
 
         sentence = sentence.strip()
 
-        if sentence.lower().startswith("question"):
+        # Remove prefixes
+        sentence = sentence.replace(
+            "Answer:",
+            ""
+        ).strip()
+
+        sentence = sentence.replace(
+            "Question:",
+            ""
+        ).strip()
+
+        # Ignore tiny junk text
+        if len(sentence) < 15:
             continue
 
-        if sentence.lower().startswith("answer"):
-            sentence = sentence.replace("Answer:", "").strip()
+        # Remove duplicates
+        if sentence in seen:
+            continue
 
-        if len(sentence) > 10:
-            claims.append(sentence)
+        seen.add(sentence)
+
+        claims.append(sentence)
 
     return claims

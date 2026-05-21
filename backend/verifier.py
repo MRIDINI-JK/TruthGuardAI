@@ -1,36 +1,42 @@
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-model = SentenceTransformer('all-MiniLM-L6-v2')
+model = SentenceTransformer(
+    'all-MiniLM-L6-v2'
+)
 
-def verify_claim(claim, evidence_list):
 
+def verify_claim(claim, evidence):
+
+    # CREATE EMBEDDINGS
     claim_embedding = model.encode([claim])
 
-    evidence_embeddings = model.encode(evidence_list)
+    evidence_embedding = model.encode([evidence])
 
-    similarities = cosine_similarity(
+    # CALCULATE SIMILARITY
+    similarity = cosine_similarity(
         claim_embedding,
-        evidence_embeddings
-    )[0]
+        evidence_embedding
+    )[0][0]
 
-    max_score = max(similarities)
+    confidence = round(float(similarity), 2)
 
-    best_evidence = evidence_list[
-        similarities.argmax()
-    ]
+    # STATUS
+    if similarity > 0.60:
+        status = "SUPPORTED"
 
-    if max_score > 0.80:
-        status = "VERIFIED"
-
-    elif max_score > 0.60:
-        status = "UNCERTAIN"
+    elif similarity > 0.40:
+        status = "PARTIALLY SUPPORTED"
 
     else:
-        status = "LIKELY FALSE"
+        status = "POSSIBLY FALSE"
 
     return {
         "status": status,
-        "confidence": round(float(max_score), 2),
-        "best_evidence": best_evidence
+        "confidence": confidence,
+        "reason": (
+            f"Semantic similarity score: "
+            f"{confidence}"
+        ),
+        "evidence": evidence
     }

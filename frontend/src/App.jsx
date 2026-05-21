@@ -42,16 +42,16 @@ export default function App() {
     switch (status) {
 
       case "VERIFIED":
-        return "green";
+        return "#22c55e";
 
       case "UNCERTAIN":
-        return "orange";
+        return "#facc15";
 
       case "LIKELY FALSE":
-        return "red";
+        return "#ef4444";
 
       default:
-        return "gray";
+        return "#9ca3af";
     }
   };
 
@@ -68,7 +68,7 @@ export default function App() {
     >
 
       <h1 style={{ fontSize: "42px" }}>
-         TruthGuard AI
+        TruthGuard AI
       </h1>
 
       <p style={{ color: "#aaa" }}>
@@ -118,6 +118,7 @@ export default function App() {
 
         <div style={{ marginTop: "40px" }}>
 
+          {/* AI ANSWER */}
           <div
             style={{
               background: "#1c1c1c",
@@ -126,11 +127,12 @@ export default function App() {
               marginBottom: "20px",
             }}
           >
-            <h2> AI Answer</h2>
+            <h2>AI Answer</h2>
 
             <p>{result.answer}</p>
           </div>
 
+          {/* HALLUCINATION SCORE */}
           <div
             style={{
               background: "#1c1c1c",
@@ -139,14 +141,33 @@ export default function App() {
               marginBottom: "20px",
             }}
           >
-            <h2> Hallucination Score</h2>
+            <h2>Hallucination Score</h2>
 
-            <p>
+            <p
+              style={{
+                fontSize: "42px",
+                fontWeight: "bold",
+                color:
+                  result.hallucination_score < 30
+                    ? "#22c55e"
+                    : result.hallucination_score < 60
+                    ? "#facc15"
+                    : "#ef4444",
+              }}
+            >
               {result.hallucination_score || 0}%
             </p>
           </div>
 
-          <h2>🔍 Verification Results</h2>
+          {/* VERIFICATION RESULTS */}
+          <h2
+            style={{
+              marginTop: "30px",
+              fontSize: "28px",
+            }}
+          >
+            Verification Results
+          </h2>
 
           {result.results.map((item, index) => (
 
@@ -154,43 +175,106 @@ export default function App() {
               key={index}
               style={{
                 background: "#1c1c1c",
-                padding: "20px",
-                borderRadius: "16px",
-                marginTop: "20px",
+                padding: "24px",
+                borderRadius: "18px",
+                marginTop: "24px",
+                border: "1px solid #2a2a2a",
               }}
             >
 
-              <h3
+              {/* STATUS */}
+              <div
                 style={{
-                  color: getStatusColor(
-                    item.verification.status
-                  ),
+                  display: "inline-block",
+                  padding: "8px 16px",
+                  borderRadius: "999px",
+                  background:
+                    item.verification.status === "VERIFIED"
+                      ? "rgba(34,197,94,0.15)"
+                      : item.verification.status === "UNCERTAIN"
+                      ? "rgba(250,204,21,0.15)"
+                      : "rgba(239,68,68,0.15)",
+                  marginBottom: "18px",
                 }}
               >
-                {item.verification.status}
+                <span
+                  style={{
+                    color: getStatusColor(
+                      item.verification.status
+                    ),
+                    fontWeight: "bold",
+                  }}
+                >
+                  {item.verification.status}
+                </span>
+              </div>
+
+              {/* CLAIM */}
+              <h3 style={{ color: "#60a5fa" }}>
+                Claim
+              </h3>
+
+              <p>{item.claim}</p>
+
+              {/* CONFIDENCE */}
+              <h3
+                style={{
+                  color: "#c084fc",
+                  marginTop: "16px",
+                }}
+              >
+                Confidence
               </h3>
 
               <p>
-                <strong>Claim:</strong>
-                {" "}
-                {item.claim}
+                {(
+                  item.verification.confidence * 100
+                ).toFixed(2)}
+                %
               </p>
 
-              <p>
-                <strong>Confidence:</strong>
-                {" "}
-                {item.verification.confidence}
-              </p>
+              {/* REASON */}
+              <h3
+                style={{
+                  color: "#facc15",
+                  marginTop: "16px",
+                }}
+              >
+                Reason
+              </h3>
 
               <p>
-                <strong>Evidence:</strong>
-                {" "}
-                {
-                  Array.isArray(item.evidence)
-                    ? item.evidence.join(" ")
-                    : item.evidence
-                }
+                {item.verification.reason}
               </p>
+
+              {/* EVIDENCE */}
+              <div
+                style={{
+                  background: "#111",
+                  padding: "18px",
+                  borderRadius: "14px",
+                  marginTop: "20px",
+                }}
+              >
+
+                <h3 style={{ color: "#4ade80" }}>
+                  Supporting Evidence
+                </h3>
+
+                <p
+                  style={{
+                    color: "#cfcfcf",
+                    lineHeight: "1.8",
+                  }}
+                >
+                  {
+                    Array.isArray(item.evidence)
+                      ? item.evidence.join(" ")
+                      : item.evidence
+                  }
+                </p>
+
+              </div>
 
             </div>
 
